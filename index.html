@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blossom — Car Care, Housekeeping &amp; Toiletries</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,500&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14231D;
+    --ink-soft:#3B4A42;
+    --paper:#EFF2EA;
+    --paper-2:#E4E8DA;
+    --card:#FBFAF4;
+    --marigold:#E4992E;
+    --marigold-dark:#B87A20;
+    --petrol:#1F6F63;
+    --petrol-dark:#154E45;
+    --berry:#8C3547;
+    --line: rgba(20,35,29,0.16);
+    --line-strong: rgba(20,35,29,0.32);
+    --shadow: 0 18px 40px -22px rgba(20,35,29,0.35);
+    --radius: 4px;
+    --disp: 'Space Grotesk', sans-serif;
+    --body: 'Source Serif 4', serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--body);
+    font-size:16px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  img{max-width:100%; display:block;}
+  a{color:inherit; text-decoration:none;}
+  button{font-family:inherit; cursor:pointer;}
+  input, textarea{font-family:inherit;}
+  .container{max-width:1200px; margin:0 auto; padding:0 32px;}
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--petrol-dark); font-weight:600;
+  }
+  h1,h2,h3{font-family:var(--disp); font-weight:600; line-height:1.08; letter-spacing:-.01em;}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; justify-content:center;
+    padding:14px 26px; border-radius:var(--radius); font-family:var(--mono); font-size:13px;
+    font-weight:600; letter-spacing:.03em; text-transform:uppercase; border:1.5px solid var(--ink);
+    background:transparent; color:var(--ink); transition:transform .15s ease, background .15s ease, color .15s ease;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn-solid{background:var(--ink); color:var(--paper);}
+  .btn-solid:hover{background:var(--petrol-dark); border-color:var(--petrol-dark);}
+  .btn-marigold{background:var(--marigold); border-color:var(--marigold); color:var(--ink);}
+  .btn-marigold:hover{background:var(--marigold-dark); border-color:var(--marigold-dark); color:var(--paper);}
+  .btn:focus-visible, a:focus-visible, button:focus-visible{outline:2.5px solid var(--petrol); outline-offset:3px;}
+
+  /* stitch divider — signature motif */
+  .stitch{
+    height:1px; width:100%;
+    background-image:repeating-linear-gradient(90deg, var(--line-strong) 0 10px, transparent 10px 20px);
+  }
+  .stitch-v{
+    width:1px; align-self:stretch;
+    background-image:repeating-linear-gradient(180deg, var(--line-strong) 0 8px, transparent 8px 16px);
+  }
+
+  /* ---------- NAV ---------- */
+  .nav{
+    position:sticky; top:0; z-index:60; background:rgba(239,242,234,0.92); backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav__row{display:flex; align-items:center; justify-content:space-between; height:78px;}
+  .nav__brand{display:flex; align-items:center; gap:10px; font-family:var(--disp); font-weight:700; font-size:20px;}
+  .nav__mark{width:34px; height:34px; flex-shrink:0;}
+  .nav__links{display:flex; align-items:center; gap:34px; font-family:var(--mono); font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.04em;}
+  .nav__links a{position:relative; padding:6px 0; color:var(--ink-soft);}
+  .nav__links a:hover{color:var(--ink);}
+  .nav__links a::after{
+    content:''; position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--marigold);
+    transform:scaleX(0); transform-origin:left; transition:transform .2s ease;
+  }
+  .nav__links a:hover::after{transform:scaleX(1);}
+  .nav__actions{display:flex; align-items:center; gap:18px;}
+  .cart-btn{
+    position:relative; display:flex; align-items:center; gap:8px; background:none; border:none; color:var(--ink);
+    font-family:var(--mono); font-size:13px; font-weight:600;
+  }
+  .cart-btn__count{
+    background:var(--berry); color:#fff; font-size:11px; width:19px; height:19px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-family:var(--mono);
+  }
+  .menu-toggle{display:none; background:none; border:none; flex-direction:column; gap:5px; width:26px;}
+  .menu-toggle span{height:2px; background:var(--ink); display:block;}
+
+  /* ---------- HERO ---------- */
+  .hero{padding:64px 0 56px; position:relative;}
+  .hero__grid{display:grid; grid-template-columns:1.05fr .95fr; gap:56px; align-items:center;}
+  .hero__eyebrow{margin-bottom:18px;}
+  .hero h1{font-size:clamp(38px,5vw,62px); margin-bottom:22px;}
+  .hero h1 em{font-style:normal; color:var(--petrol);}
+  .hero p.lede{font-size:18px; color:var(--ink-soft); max-width:46ch; margin-bottom:30px;}
+  .hero__ctas{display:flex; gap:16px; flex-wrap:wrap; margin-bottom:34px;}
+  .hero__stats{display:flex; gap:34px;}
+  .hero__stats div{font-family:var(--mono);}
+  .hero__stats b{display:block; font-size:24px; font-family:var(--disp); color:var(--ink);}
+  .hero__stats span{font-size:11px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.06em;}
+
+  .collage{position:relative; height:460px;}
+  .collage__stitch{position:absolute; inset:0; z-index:0;}
+  .collage img{position:absolute; border-radius:6px; object-fit:cover; box-shadow:var(--shadow); border:5px solid var(--card);}
+  .c1{width:230px; height:290px; top:0; left:20px; z-index:2;}
+  .c2{width:200px; height:200px; top:40px; right:0; z-index:1;}
+  .c3{width:210px; height:220px; bottom:0; left:70px; z-index:3;}
+  .tag-chip{
+    position:absolute; background:var(--marigold); color:var(--ink); font-family:var(--mono); font-weight:700;
+    font-size:13px; padding:8px 14px; border-radius:30px; box-shadow:var(--shadow); z-index:4;
+  }
+  .tag1{top:-6px; right:60px;}
+  .tag2{bottom:30px; right:-6px;}
+
+  /* ---------- ROUTE / SOURCING ---------- */
+  .route{padding:52px 0; background:var(--ink); color:var(--paper);}
+  .route__head{display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:38px; flex-wrap:wrap; gap:14px;}
+  .route__head h2{color:var(--paper); font-size:26px;}
+  .route__head p{color:rgba(239,242,234,0.65); font-family:var(--mono); font-size:12.5px; max-width:40ch;}
+  .route__line{position:relative; display:flex; justify-content:space-between; align-items:center; padding:0 6px;}
+  .route__line::before{
+    content:''; position:absolute; left:0; right:0; top:9px; height:0;
+    border-top:2px dashed rgba(239,242,234,0.35);
+  }
+  .stop{position:relative; text-align:center; flex:1;}
+  .stop__dot{width:18px; height:18px; border-radius:50%; background:var(--marigold); border:3px solid var(--ink); margin:0 auto 14px; position:relative; z-index:2;}
+  .stop.hq .stop__dot{background:var(--petrol);}
+  .stop__label{font-family:var(--mono); font-size:12px; letter-spacing:.04em;}
+  .stop__label small{display:block; color:rgba(239,242,234,0.55); font-size:10.5px; margin-top:3px; text-transform:uppercase;}
+
+  /* ---------- SECTION HEADS ---------- */
+  .section{padding:70px 0;}
+  .section__head{display:flex; justify-content:space-between; align-items:flex-end; gap:20px; margin-bottom:38px; flex-wrap:wrap;}
+  .section__head h2{font-size:32px;}
+  .section__head p{color:var(--ink-soft); max-width:42ch; font-size:15px;}
+
+  /* ---------- TABS ---------- */
+  .tabs{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:34px;}
+  .tab{
+    padding:9px 18px; border-radius:30px; border:1.5px solid var(--line-strong); background:transparent;
+    font-family:var(--mono); font-size:12.5px; font-weight:600; text-transform:uppercase; letter-spacing:.03em;
+    color:var(--ink-soft); transition:all .15s ease;
+  }
+  .tab.active, .tab:hover{background:var(--ink); border-color:var(--ink); color:var(--paper);}
+
+  /* ---------- PRODUCT GRID ---------- */
+  .grid{display:grid; grid-template-columns:repeat(4, 1fr); gap:26px;}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:6px; overflow:hidden;
+    display:flex; flex-direction:column; transition:box-shadow .2s ease, transform .2s ease;
+  }
+  .card:hover{box-shadow:var(--shadow); transform:translateY(-4px);}
+  .card__imgwrap{position:relative; aspect-ratio:1/1; overflow:hidden; background:var(--paper-2);}
+  .card__imgwrap img{width:100%; height:100%; object-fit:cover; transition:transform .35s ease;}
+  .card:hover .card__imgwrap img{transform:scale(1.06);}
+  .card__badge{
+    position:absolute; top:12px; left:12px; background:var(--marigold); color:var(--ink); font-family:var(--mono);
+    font-size:10.5px; font-weight:700; text-transform:uppercase; padding:5px 10px; border-radius:30px;
+  }
+  .card__quick{
+    position:absolute; inset:auto 12px 12px 12px; background:var(--ink); color:var(--paper); border:none;
+    font-family:var(--mono); font-size:11.5px; font-weight:600; text-transform:uppercase; padding:10px; border-radius:4px;
+    opacity:0; transform:translateY(8px); transition:all .2s ease; text-align:center;
+  }
+  .card:hover .card__quick{opacity:1; transform:translateY(0);}
+  .card__body{padding:18px 18px 20px; display:flex; flex-direction:column; gap:10px; flex:1;}
+  .card__cat{font-family:var(--mono); font-size:10.5px; color:var(--petrol-dark); text-transform:uppercase; letter-spacing:.05em;}
+  .card__name{font-family:var(--disp); font-size:17px; font-weight:600;}
+  .card__row{display:flex; align-items:center; justify-content:space-between; margin-top:auto;}
+  .card__price{font-family:var(--mono); font-weight:700; font-size:16px;}
+  .add-btn{
+    background:none; border:1.5px solid var(--ink); border-radius:4px; padding:8px 14px; font-family:var(--mono);
+    font-size:11.5px; font-weight:700; text-transform:uppercase; transition:all .15s ease;
+  }
+  .add-btn:hover{background:var(--ink); color:var(--paper);}
+
+  /* ---------- CATEGORY TILES ---------- */
+  .cat-tiles{display:grid; grid-template-columns:repeat(4,1fr); gap:20px;}
+  .cat-tile{
+    background:var(--card); border:1px solid var(--line); border-radius:6px; padding:26px 22px; cursor:pointer;
+    transition:all .18s ease; display:flex; flex-direction:column; gap:14px; min-height:150px; justify-content:space-between;
+  }
+  .cat-tile:hover{border-color:var(--petrol); box-shadow:var(--shadow); transform:translateY(-3px);}
+  .cat-tile__icon{width:34px; height:34px; color:var(--petrol);}
+  .cat-tile h3{font-size:18px;}
+  .cat-tile span{font-family:var(--mono); font-size:11.5px; color:var(--ink-soft); text-transform:uppercase;}
+
+  /* ---------- ABOUT ---------- */
+  .about{background:var(--paper-2);}
+  .about__grid{display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:start;}
+  .about h2{font-size:30px; margin-bottom:22px;}
+  .about p{font-size:16.5px; color:var(--ink-soft); margin-bottom:16px; max-width:56ch;}
+  .about blockquote{
+    font-family:var(--body); font-style:italic; font-size:19px; color:var(--ink); border-left:3px solid var(--marigold);
+    padding-left:20px; margin:26px 0;
+  }
+  .stat-blocks{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .stat-block{background:var(--card); border:1px solid var(--line); border-radius:6px; padding:24px;}
+  .stat-block b{display:block; font-family:var(--disp); font-size:30px; color:var(--petrol-dark); margin-bottom:6px;}
+  .stat-block span{font-family:var(--mono); font-size:12px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.03em;}
+
+  /* ---------- NEWSLETTER ---------- */
+  .band{background:var(--marigold); padding:56px 0;}
+  .band__inner{display:flex; align-items:center; justify-content:space-between; gap:30px; flex-wrap:wrap;}
+  .band h2{font-size:26px; max-width:20ch; color:var(--ink);}
+  .band p{font-family:var(--mono); font-size:12.5px; color:rgba(20,35,29,0.75); margin-top:8px;}
+  .band form{display:flex; gap:10px; min-width:320px; flex:1; max-width:440px;}
+  .band input{flex:1; padding:14px 16px; border:1.5px solid var(--ink); border-radius:4px; background:var(--card); font-size:14px;}
+  .band input:focus-visible{outline:2.5px solid var(--ink);}
+
+  /* ---------- CONTACT ---------- */
+  .contact__grid{display:grid; grid-template-columns:1fr 1fr; gap:60px;}
+  .contact-info{display:flex; flex-direction:column; gap:22px;}
+  .contact-info h2{font-size:30px; margin-bottom:6px;}
+  .info-row{display:flex; gap:14px; align-items:flex-start; padding-top:16px; border-top:1px solid var(--line);}
+  .info-row b{display:block; font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--petrol-dark); margin-bottom:4px;}
+  .info-row p{color:var(--ink-soft); font-size:15px;}
+  .form-field{margin-bottom:18px; display:flex; flex-direction:column; gap:7px;}
+  .form-field label{font-family:var(--mono); font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-soft);}
+  .form-field input, .form-field textarea{
+    padding:13px 14px; border:1.5px solid var(--line-strong); border-radius:4px; background:var(--card); font-size:15px;
+  }
+  .form-field input:focus-visible, .form-field textarea:focus-visible{outline:2.5px solid var(--petrol);}
+  .form-field textarea{resize:vertical; min-height:110px;}
+
+  /* ---------- FOOTER ---------- */
+  footer{background:var(--ink); color:var(--paper); padding:60px 0 26px;}
+  .footer__grid{display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:40px; margin-bottom:44px;}
+  .footer__brand{display:flex; align-items:center; gap:10px; font-family:var(--disp); font-weight:700; font-size:19px; margin-bottom:14px;}
+  footer .about-blurb{color:rgba(239,242,234,0.6); font-size:14.5px; max-width:32ch;}
+  footer h4{font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:16px; color:rgba(239,242,234,0.5);}
+  footer ul{list-style:none; display:flex; flex-direction:column; gap:10px;}
+  footer a{color:rgba(239,242,234,0.85); font-size:14.5px;}
+  footer a:hover{color:var(--marigold);}
+  .footer__bottom{display:flex; justify-content:space-between; padding-top:24px; border-top:1px solid rgba(239,242,234,0.15); font-family:var(--mono); font-size:12px; color:rgba(239,242,234,0.45); flex-wrap:wrap; gap:10px;}
+
+  /* ---------- CART DRAWER ---------- */
+  .overlay{position:fixed; inset:0; background:rgba(20,35,29,0.45); z-index:90; opacity:0; pointer-events:none; transition:opacity .25s ease;}
+  .overlay.open{opacity:1; pointer-events:auto;}
+  .drawer{
+    position:fixed; top:0; right:0; height:100%; width:420px; max-width:92vw; background:var(--paper); z-index:100;
+    transform:translateX(100%); transition:transform .3s ease; display:flex; flex-direction:column; box-shadow:-20px 0 40px rgba(0,0,0,0.15);
+  }
+  .drawer.open{transform:translateX(0);}
+  .drawer__head{display:flex; justify-content:space-between; align-items:center; padding:24px 26px; border-bottom:1px solid var(--line);}
+  .drawer__head h3{font-size:19px;}
+  .drawer__close{background:none; border:none; font-size:22px; line-height:1; color:var(--ink);}
+  .drawer__items{flex:1; overflow-y:auto; padding:20px 26px; display:flex; flex-direction:column; gap:18px;}
+  .drawer__empty{color:var(--ink-soft); font-size:14.5px; margin-top:20px;}
+  .cart-item{display:flex; gap:14px;}
+  .cart-item img{width:72px; height:72px; object-fit:cover; border-radius:4px; flex-shrink:0;}
+  .cart-item__info{flex:1; display:flex; flex-direction:column; gap:6px;}
+  .cart-item__name{font-family:var(--disp); font-weight:600; font-size:14.5px;}
+  .cart-item__row{display:flex; align-items:center; justify-content:space-between;}
+  .qty{display:flex; align-items:center; border:1px solid var(--line-strong); border-radius:4px;}
+  .qty button{background:none; border:none; width:26px; height:26px; font-family:var(--mono); font-size:14px;}
+  .qty span{font-family:var(--mono); font-size:13px; min-width:22px; text-align:center;}
+  .cart-item__remove{font-family:var(--mono); font-size:11px; color:var(--berry); background:none; border:none; text-transform:uppercase;}
+  .drawer__foot{padding:22px 26px 28px; border-top:1px solid var(--line);}
+  .drawer__subtotal{display:flex; justify-content:space-between; font-family:var(--mono); font-weight:700; margin-bottom:16px; font-size:15px;}
+  .drawer__foot .btn{width:100%;}
+
+  /* ---------- MODAL (quick view) ---------- */
+  .modal-overlay{position:fixed; inset:0; background:rgba(20,35,29,0.55); z-index:110; display:none; align-items:center; justify-content:center; padding:24px;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:var(--paper); max-width:760px; width:100%; border-radius:8px; overflow:hidden; display:grid; grid-template-columns:1fr 1fr; max-height:88vh;}
+  .modal__img{background:var(--paper-2); overflow:hidden;}
+  .modal__img img{width:100%; height:100%; object-fit:cover;}
+  .modal__body{padding:34px; display:flex; flex-direction:column; gap:14px; overflow-y:auto;}
+  .modal__close{position:absolute; top:18px; right:18px; background:var(--ink); color:var(--paper); border:none; width:34px; height:34px; border-radius:50%; font-size:18px;}
+  .modal{position:relative;}
+  .modal__desc{color:var(--ink-soft); font-size:15px; margin-bottom:6px;}
+  .modal__price{font-family:var(--mono); font-weight:700; font-size:22px;}
+  .modal__actions{display:flex; gap:10px; margin-top:auto; align-items:center;}
+
+  /* ---------- TOAST ---------- */
+  .toast{
+    position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--ink); color:var(--paper);
+    padding:14px 22px; border-radius:6px; font-family:var(--mono); font-size:13px; z-index:200; opacity:0; transition:all .25s ease; pointer-events:none;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  .sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; scroll-behavior:auto !important;}
+  }
+
+  @media (max-width:980px){
+    .hero__grid{grid-template-columns:1fr;}
+    .collage{height:360px; margin-top:20px;}
+    .about__grid, .contact__grid{grid-template-columns:1fr; gap:40px;}
+    .grid{grid-template-columns:repeat(2,1fr);}
+    .cat-tiles{grid-template-columns:repeat(2,1fr);}
+    .footer__grid{grid-template-columns:1fr 1fr; gap:30px;}
+    .modal{grid-template-columns:1fr;}
+    .modal__img{height:240px;}
+  }
+  @media (max-width:640px){
+    .container{padding:0 20px;}
+    .nav__links{position:fixed; top:78px; left:0; right:0; background:var(--paper); flex-direction:column; align-items:flex-start; padding:24px 20px; border-bottom:1px solid var(--line); display:none; gap:18px;}
+    .nav__links.open{display:flex;}
+    .menu-toggle{display:flex;}
+    .route__line{flex-direction:column; align-items:flex-start; gap:24px;}
+    .route__line::before{display:none;}
+    .grid{grid-template-columns:1fr;}
+    .cat-tiles{grid-template-columns:1fr;}
+    .band__inner{flex-direction:column; align-items:flex-start;}
+    .band form{max-width:none; width:100%;}
+    .section__head, .route__head{flex-direction:column; align-items:flex-start;}
+  }
+</style>
+</head>
+<body>
+
+<a href="#main" class="sr-only">Skip to content</a>
+
+<!-- ============ NAV ============ -->
+<header class="nav">
+  <div class="container nav__row">
+    <a href="#home" class="nav__brand">
+      <svg class="nav__mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Blossom logo">
+        <circle cx="20" cy="20" r="19" stroke="#14231D" stroke-width="1.5"/>
+        <path d="M20 10c2.5 2.5 2.5 6 0 8-2.5-2-2.5-5.5 0-8Z" fill="#1F6F63"/>
+        <path d="M20 30c2.5-2.5 2.5-6 0-8-2.5 2-2.5 5.5 0 8Z" fill="#1F6F63"/>
+        <path d="M10 20c2.5-2.5 6-2.5 8 0-2 2.5-5.5 2.5-8 0Z" fill="#E4992E"/>
+        <path d="M30 20c-2.5 2.5-6 2.5-8 0 2-2.5 5.5-2.5 8 0Z" fill="#E4992E"/>
+        <circle cx="20" cy="20" r="3" fill="#14231D"/>
+      </svg>
+      Blossom
+    </a>
+    <nav class="nav__links" id="navLinks">
+      <a href="#home">Home</a>
+      <a href="#shop">Shop</a>
+      <a href="#about">Our story</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="nav__actions">
+      <button class="cart-btn" id="cartToggle" aria-label="Open cart">
+        Cart <span class="cart-btn__count" id="cartCount">0</span>
+      </button>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="home">
+  <div class="container hero__grid">
+    <div>
+      <div class="eyebrow hero__eyebrow">Est. 2007 · Lagos → Toronto</div>
+      <h1>Keep your world <em>blossoming</em> clean.</h1>
+      <p class="lede">Blossom imports and supplies dependable cleaning tools, car care and toiletry essentials to homes across Nigeria, Canada and West Africa — quality goods, honestly priced.</p>
+      <div class="hero__ctas">
+        <a href="#shop" class="btn btn-solid">Shop bestsellers</a>
+        <a href="#about" class="btn">Our story</a>
+      </div>
+      <div class="hero__stats">
+        <div><b>2007</b><span>Founded in Lagos</span></div>
+        <div><b>5</b><span>Sourcing countries</span></div>
+        <div><b>2</b><span>Markets served</span></div>
+      </div>
+    </div>
+    <div class="collage">
+      <svg class="collage__stitch" viewBox="0 0 460 460" preserveAspectRatio="none">
+        <path d="M40 60 C 160 20, 300 140, 250 300" fill="none" stroke="rgba(20,35,29,0.28)" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/>
+      </svg>
+      <img class="c1" src="https://static.wixstatic.com/media/edc4fe_22c78e2bde9f443b960842e101700273~mv2.jpg/v1/fill/w_500,h_620,al_c,q_90,enc_avif,quality_auto/edc4fe_22c78e2bde9f443b960842e101700273~mv2.jpg" alt="Blossom mop bucket">
+      <img class="c2" src="https://static.wixstatic.com/media/edc4fe_5553b8eced624701bda1c744e58fe055~mv2.jpeg/v1/fill/w_450,h_450,al_c,q_90,enc_avif,quality_auto/edc4fe_5553b8eced624701bda1c744e58fe055~mv2.jpeg" alt="Blue and red mop">
+      <img class="c3" src="https://static.wixstatic.com/media/edc4fe_8d081a262df349cc9b2971b81bbbd490~mv2.jpg/v1/fill/w_460,h_480,al_c,q_90,enc_avif,quality_auto/edc4fe_8d081a262df349cc9b2971b81bbbd490~mv2.jpg" alt="Red sweeping brush">
+      <span class="tag-chip tag1">$12.00</span>
+      <span class="tag-chip tag2">$10.00</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ROUTE / SOURCING ============ -->
+<section class="route">
+  <div class="container">
+    <div class="route__head">
+      <h2>Sourced the world over, stitched into one supply line</h2>
+      <p>Reliable import partners keep Blossom's shelves stocked across two continents.</p>
+    </div>
+    <div class="route__line">
+      <div class="stop hq"><div class="stop__dot"></div><div class="stop__label">Lagos<small>Headquarters</small></div></div>
+      <div class="stop hq"><div class="stop__dot"></div><div class="stop__label">Toronto<small>Blossom Supplies</small></div></div>
+      <div class="stop"><div class="stop__dot"></div><div class="stop__label">USA<small>Partner</small></div></div>
+      <div class="stop"><div class="stop__dot"></div><div class="stop__label">Germany<small>Partner</small></div></div>
+      <div class="stop"><div class="stop__dot"></div><div class="stop__label">Indonesia<small>Partner</small></div></div>
+      <div class="stop"><div class="stop__dot"></div><div class="stop__label">China<small>Partner</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SHOP ============ -->
+<section class="section" id="shop">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <div class="eyebrow" style="margin-bottom:10px;">Full catalog</div>
+        <h2>Shop Blossom</h2>
+      </div>
+      <p>Filter by category to find cleaning tools, car care and toiletry essentials for your home.</p>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-cat="all">All products</button>
+      <button class="tab" data-cat="cleaning">Cleaning tools</button>
+      <button class="tab" data-cat="car-care">Car care</button>
+      <button class="tab" data-cat="housekeeping">Housekeeping</button>
+      <button class="tab" data-cat="toiletries">Toiletries</button>
+    </div>
+    <div class="grid" id="productGrid"></div>
+  </div>
+</section>
+
+<div class="container"><div class="stitch"></div></div>
+
+<!-- ============ CATEGORIES ============ -->
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <div class="eyebrow" style="margin-bottom:10px;">Browse by need</div>
+        <h2>What's your household missing?</h2>
+      </div>
+    </div>
+    <div class="cat-tiles">
+      <div class="cat-tile" data-jump="cleaning">
+        <svg class="cat-tile__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 3v6M7 9c-2 2-2 6 0 12h0M17 3v6M17 9c2 2 2 6 0 12h0" stroke-linecap="round"/></svg>
+        <div><h3>Cleaning tools</h3><span>Mops, brushes &amp; buckets</span></div>
+      </div>
+      <div class="cat-tile" data-jump="car-care">
+        <svg class="cat-tile__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 16l1.5-5A2 2 0 0 1 7.4 9.5h9.2A2 2 0 0 1 18.5 11L20 16M4 16v3a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1h10v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-3M4 16h16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7.5" cy="16.5" r="1.2"/><circle cx="16.5" cy="16.5" r="1.2"/></svg>
+        <div><h3>Car care</h3><span>Wash, shine &amp; protect</span></div>
+      </div>
+      <div class="cat-tile" data-jump="housekeeping">
+        <svg class="cat-tile__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 10l8-6 8 6v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1v-9Z" stroke-linejoin="round"/></svg>
+        <div><h3>Housekeeping</h3><span>Everyday home essentials</span></div>
+      </div>
+      <div class="cat-tile" data-jump="toiletries">
+        <svg class="cat-tile__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 3h6v3.5c1.2.6 2 1.9 2 3.4V19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9.9c0-1.5.8-2.8 2-3.4V3Z" stroke-linejoin="round"/><path d="M7 12h10" stroke-linecap="round"/></svg>
+        <div><h3>Toiletries</h3><span>Personal &amp; bath care</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="section about" id="about">
+  <div class="container about__grid">
+    <div>
+      <div class="eyebrow" style="margin-bottom:10px;">Our story</div>
+      <h2>Nineteen years of bringing quality home.</h2>
+      <p>Blossom was founded in 2007, known for importing dependable car care and housekeeping products into Africa. Blossom Shop Limited was registered with CAC in Nigeria, and in 2023 the business expanded to Canada as Blossom Supplies.</p>
+      <p>We deal in housekeeping products, toiletries, car care products and more — working with reliable partners in the USA, Indonesia, Germany and China to bring quality goods at fair prices to Nigeria, Canada and West Africa.</p>
+      <blockquote>"Customer satisfaction is our top priority — we try our best to give our customers what they want, and make them feel comfortable."</blockquote>
+      <a href="tel:+14318666609" class="btn">Call +1 (431) 866-6609</a>
+    </div>
+    <div class="stat-blocks">
+      <div class="stat-block"><b>High</b><span>Product quality standard</span></div>
+      <div class="stat-block"><b>Fair</b><span>Affordable pricing</span></div>
+      <div class="stat-block"><b>Wide</b><span>Selection of goods</span></div>
+      <div class="stat-block"><b>2</b><span>Countries of operation</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NEWSLETTER ============ -->
+<section class="band">
+  <div class="container band__inner">
+    <div>
+      <h2>Get restock alerts &amp; offers</h2>
+      <p>No spam — just new arrivals and seasonal offers from Blossom.</p>
+    </div>
+    <form id="newsletterForm">
+      <input type="email" required placeholder="you@example.com" aria-label="Email address">
+      <button type="submit" class="btn btn-solid">Subscribe</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="section" id="contact">
+  <div class="container contact__grid">
+    <div class="contact-info">
+      <h2>Talk to Blossom</h2>
+      <p style="color:var(--ink-soft); max-width:40ch;">Questions about an order, bulk pricing or partnering with us? Reach out — we usually reply within a day.</p>
+      <div class="info-row"><div><b>Phone</b><p>+1 (431) 866-6609</p></div></div>
+      <div class="info-row"><div><b>Nigeria office</b><p>Blossom Shop Limited, registered with CAC</p></div></div>
+      <div class="info-row"><div><b>Canada office</b><p>Blossom Supplies, expanded 2023</p></div></div>
+    </div>
+    <form id="contactForm">
+      <div class="form-field"><label for="cName">Name</label><input id="cName" required placeholder="Your full name"></div>
+      <div class="form-field"><label for="cEmail">Email</label><input id="cEmail" type="email" required placeholder="you@example.com"></div>
+      <div class="form-field"><label for="cMsg">Message</label><textarea id="cMsg" required placeholder="How can we help?"></textarea></div>
+      <button type="submit" class="btn btn-marigold">Send message</button>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="container">
+    <div class="footer__grid">
+      <div>
+        <div class="footer__brand">
+          <svg width="30" height="30" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="19" stroke="#EFF2EA" stroke-width="1.5"/><path d="M20 10c2.5 2.5 2.5 6 0 8-2.5-2-2.5-5.5 0-8Z" fill="#5DCAA5"/><path d="M20 30c2.5-2.5 2.5-6 0-8-2.5 2-2.5 5.5 0 8Z" fill="#5DCAA5"/><path d="M10 20c2.5-2.5 6-2.5 8 0-2 2.5-5.5 2.5-8 0Z" fill="#E4992E"/><path d="M30 20c-2.5 2.5-6 2.5-8 0 2-2.5 5.5-2.5 8 0Z" fill="#E4992E"/><circle cx="20" cy="20" r="3" fill="#EFF2EA"/></svg>
+          Blossom
+        </div>
+        <p class="about-blurb">Importing quality car care, housekeeping and toiletry products across Nigeria, Canada and West Africa since 2007.</p>
+      </div>
+      <div>
+        <h4>Shop</h4>
+        <ul>
+          <li><a href="#shop">All products</a></li>
+          <li><a href="#" data-jump="cleaning">Cleaning tools</a></li>
+          <li><a href="#" data-jump="car-care">Car care</a></li>
+          <li><a href="#" data-jump="toiletries">Toiletries</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#about">Our story</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li><a href="tel:+14318666609">+1 (431) 866-6609</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Markets</h4>
+        <ul>
+          <li>Nigeria</li>
+          <li>Canada</li>
+          <li>West Africa</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2026 Blossom Shop Limited / Blossom Supplies</span>
+      <span>Est. 2007, Lagos</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ CART DRAWER ============ -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="cartDrawer" aria-label="Shopping cart">
+  <div class="drawer__head">
+    <h3>Your cart</h3>
+    <button class="drawer__close" id="drawerClose" aria-label="Close cart">&times;</button>
+  </div>
+  <div class="drawer__items" id="drawerItems"></div>
+  <div class="drawer__foot">
+    <div class="drawer__subtotal"><span>Subtotal</span><span id="subtotal">$0.00</span></div>
+    <button class="btn btn-solid" id="checkoutBtn">Checkout</button>
+  </div>
+</aside>
+
+<!-- ============ QUICK VIEW MODAL ============ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+(function(){
+  function wixImg(hash, ext, w, h){
+    return "https://static.wixstatic.com/media/edc4fe_"+hash+"~mv2."+ext+"/v1/fill/w_"+w+",h_"+h+",al_c,q_90,enc_avif,quality_auto/edc4fe_"+hash+"~mv2."+ext;
+  }
+
+  var CAT_LABELS = {
+    "cleaning": "Cleaning tools",
+    "car-care": "Car care",
+    "housekeeping": "Housekeeping",
+    "toiletries": "Toiletries"
+  };
+
+  // Fallback demo catalog — shown until config.js points at a real
+  // Supabase project, or if the live fetch fails for any reason.
+  var products = [
+    {id:1, name:"Blossom Mop Bucket", price:12, category:"cleaning", catLabel:"Cleaning tools", badge:"Bestseller",
+     img: wixImg("22c78e2bde9f443b960842e101700273","jpg",600,600),
+     desc:"Heavy-duty PVC bucket with built-in wringer — built for daily floor care across the home."},
+    {id:2, name:"Double Colored Sweeper", price:10, category:"cleaning", catLabel:"Cleaning tools", badge:"Bestseller",
+     img: wixImg("8863e3689f5d403f84085dfc25d20634","jpg",600,600),
+     desc:"A dual-tone sweeping brush with a wide bristle head that clears dust and debris in fewer passes."},
+    {id:3, name:"Colored Mop", price:12, category:"cleaning", catLabel:"Cleaning tools", badge:null,
+     img: wixImg("15516dbe2b9e4402ab397359a41896ed","png",600,600),
+     desc:"An absorbent strip mop with a durable handle, made for tiled and hardwood floors alike."},
+    {id:4, name:"Red Sweeping Brush", price:10, category:"cleaning", catLabel:"Cleaning tools", badge:"Bestseller",
+     img: wixImg("8d081a262df349cc9b2971b81bbbd490","jpg",600,600),
+     desc:"A firm-bristle sweeping brush sized for both indoor floors and outdoor courtyards."},
+    {id:5, name:"Blue and Red Mop", price:12, category:"cleaning", catLabel:"Cleaning tools", badge:"Bestseller",
+     img: wixImg("5553b8eced624701bda1c744e58fe055","jpeg",600,600),
+     desc:"Twin-color mop head with a lightweight aluminium pole, easy to wring and quick to dry."},
+    {id:6, name:"Premium Car Care Kit", price:18, category:"car-care", catLabel:"Car care", badge:"New",
+     img: wixImg("bef8c5e8ff7d421a8bf67e647dfc3c17","jpeg",600,600),
+     desc:"A starter kit of wash, shine and interior-care essentials to keep your car looking its best."},
+    {id:7, name:"Housekeeping Essentials Bundle", price:22, category:"housekeeping", catLabel:"Housekeeping", badge:null,
+     img: wixImg("9272a70b089c49dfa86c25c6db268800","jpeg",600,600),
+     desc:"A curated bundle of everyday housekeeping tools for keeping every room in order."},
+    {id:8, name:"Blossom Toiletries Set", price:15, category:"toiletries", catLabel:"Toiletries", badge:null,
+     img: wixImg("cfe66cd3c708407997b182cac7b244af","jpg",600,600),
+     desc:"A compact set of personal care essentials for the bathroom, sized for daily use."}
+  ];
+
+  function mapRow(r){
+    return {
+      id: r.id,
+      name: r.name,
+      price: Number(r.price),
+      category: r.category,
+      catLabel: CAT_LABELS[r.category] || r.category,
+      badge: r.in_stock === false ? "Out of stock" : (r.badge || null),
+      img: r.image_url || "",
+      desc: r.description || ""
+    };
+  }
+
+  function isConfigured(){
+    var c = window.BLOSSOM_CONFIG || {};
+    return c.supabaseUrl && c.supabaseAnonKey &&
+      c.supabaseUrl.indexOf("YOUR_") !== 0 && c.supabaseAnonKey.indexOf("YOUR_") !== 0;
+  }
+
+  var supabaseClient = null;
+  if (isConfigured()){
+    supabaseClient = createClient(window.BLOSSOM_CONFIG.supabaseUrl, window.BLOSSOM_CONFIG.supabaseAnonKey);
+  }
+
+  async function loadLiveProducts(){
+    if (!supabaseClient) return;
+    var res = await supabaseClient.from("products").select("*").order("created_at", {ascending:true});
+    if (res.error){
+      console.warn("Blossom: could not load live products, showing demo catalog.", res.error.message);
+      return;
+    }
+    if (res.data && res.data.length){
+      products = res.data.map(mapRow);
+      renderProducts();
+      renderCart();
+    }
+  }
+
+  var cart = {};
+  var currentFilter = "all";
+
+  var grid = document.getElementById("productGrid");
+  var tabs = document.getElementById("tabs");
+  var cartCount = document.getElementById("cartCount");
+  var drawerItems = document.getElementById("drawerItems");
+  var subtotalEl = document.getElementById("subtotal");
+  var toastEl = document.getElementById("toast");
+
+  function fmt(n){ return "$" + n.toFixed(2); }
+
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function(){ toastEl.classList.remove("show"); }, 2200);
+  }
+
+  function findProduct(id){
+    for (var i=0;i<products.length;i++){ if (products[i].id === id) return products[i]; }
+    return null;
+  }
+
+  function renderProducts(){
+    var list = currentFilter === "all" ? products : products.filter(function(p){ return p.category === currentFilter; });
+    grid.innerHTML = list.map(function(p){
+      return '<div class="card">' +
+        '<div class="card__imgwrap">' +
+          (p.badge ? '<span class="card__badge">'+p.badge+'</span>' : '') +
+          '<img src="'+p.img+'" alt="'+p.name+'" loading="lazy">' +
+          '<button class="card__quick" data-quick="'+p.id+'">Quick view</button>' +
+        '</div>' +
+        '<div class="card__body">' +
+          '<div class="card__cat">'+p.catLabel+'</div>' +
+          '<div class="card__name">'+p.name+'</div>' +
+          '<div class="card__row"><span class="card__price">'+fmt(p.price)+'</span>' +
+          '<button class="add-btn" data-add="'+p.id+'">Add</button></div>' +
+        '</div></div>';
+    }).join("");
+  }
+
+  function renderCart(){
+    var ids = Object.keys(cart);
+    var total = 0;
+    var count = 0;
+    ids.forEach(function(id){ var p = findProduct(Number(id)); count += cart[id]; total += p.price * cart[id]; });
+    cartCount.textContent = count;
+    subtotalEl.textContent = fmt(total);
+
+    if (ids.length === 0){
+      drawerItems.innerHTML = '<p class="drawer__empty">Your cart is empty. Browse the shop to add items.</p>';
+      return;
+    }
+    drawerItems.innerHTML = ids.map(function(id){
+      var p = findProduct(Number(id));
+      var qty = cart[id];
+      return '<div class="cart-item">' +
+        '<img src="'+p.img+'" alt="'+p.name+'">' +
+        '<div class="cart-item__info">' +
+          '<div class="cart-item__name">'+p.name+'</div>' +
+          '<div class="cart-item__row">' +
+            '<div class="qty">' +
+              '<button data-dec="'+p.id+'" aria-label="Decrease quantity">-</button>' +
+              '<span>'+qty+'</span>' +
+              '<button data-inc="'+p.id+'" aria-label="Increase quantity">+</button>' +
+            '</div>' +
+            '<span style="font-family:var(--mono); font-size:13px;">'+fmt(p.price*qty)+'</span>' +
+          '</div>' +
+          '<button class="cart-item__remove" data-remove="'+p.id+'">Remove</button>' +
+        '</div></div>';
+    }).join("");
+  }
+
+  function addToCart(id, silent){
+    cart[id] = (cart[id] || 0) + 1;
+    renderCart();
+    if (!silent){
+      var p = findProduct(id);
+      showToast(p.name + " added to cart");
+    }
+  }
+
+  document.addEventListener("click", function(e){
+    var addId = e.target.getAttribute("data-add");
+    if (addId){ addToCart(Number(addId)); return; }
+
+    var quickId = e.target.getAttribute("data-quick");
+    if (quickId){ openQuickView(Number(quickId)); return; }
+
+    var incId = e.target.getAttribute("data-inc");
+    if (incId){ cart[incId] = (cart[incId]||0)+1; renderCart(); return; }
+
+    var decId = e.target.getAttribute("data-dec");
+    if (decId){
+      cart[decId] = (cart[decId]||0)-1;
+      if (cart[decId] <= 0) delete cart[decId];
+      renderCart(); return;
+    }
+
+    var remId = e.target.getAttribute("data-remove");
+    if (remId){ delete cart[remId]; renderCart(); return; }
+
+    var jump = e.target.closest("[data-jump]");
+    if (jump){
+      e.preventDefault();
+      var cat = jump.getAttribute("data-jump");
+      currentFilter = cat;
+      updateTabs();
+      renderProducts();
+      document.getElementById("shop").scrollIntoView({behavior:"smooth"});
+      return;
+    }
+  });
+
+  function updateTabs(){
+    Array.prototype.forEach.call(tabs.querySelectorAll(".tab"), function(t){
+      t.classList.toggle("active", t.getAttribute("data-cat") === currentFilter);
+    });
+  }
+
+  tabs.addEventListener("click", function(e){
+    var btn = e.target.closest(".tab");
+    if (!btn) return;
+    currentFilter = btn.getAttribute("data-cat");
+    updateTabs();
+    renderProducts();
+  });
+
+  var overlay = document.getElementById("overlay");
+  var drawer = document.getElementById("cartDrawer");
+  function openDrawer(){ drawer.classList.add("open"); overlay.classList.add("open"); }
+  function closeDrawer(){ drawer.classList.remove("open"); overlay.classList.remove("open"); }
+  document.getElementById("cartToggle").addEventListener("click", openDrawer);
+  document.getElementById("drawerClose").addEventListener("click", closeDrawer);
+  overlay.addEventListener("click", function(){ closeDrawer(); closeQuickView(); });
+
+  document.getElementById("checkoutBtn").addEventListener("click", function(){
+    if (Object.keys(cart).length === 0){ showToast("Your cart is empty"); return; }
+    showToast("Checkout isn't wired to a payment system in this preview");
+  });
+
+  var modalOverlay = document.getElementById("modalOverlay");
+  var modalBox = document.getElementById("modalBox");
+  function openQuickView(id){
+    var p = findProduct(id);
+    modalBox.innerHTML =
+      '<button class="modal__close" id="modalClose" aria-label="Close quick view">&times;</button>' +
+      '<div class="modal__img"><img src="'+p.img+'" alt="'+p.name+'"></div>' +
+      '<div class="modal__body">' +
+        '<div class="card__cat">'+p.catLabel+'</div>' +
+        '<h3 style="font-size:24px;">'+p.name+'</h3>' +
+        '<p class="modal__desc">'+p.desc+'</p>' +
+        '<div class="modal__price">'+fmt(p.price)+'</div>' +
+        '<div class="modal__actions">' +
+          '<button class="btn btn-solid" id="modalAdd" data-add="'+p.id+'">Add to cart</button>' +
+        '</div>' +
+      '</div>';
+    modalOverlay.classList.add("open");
+    document.getElementById("modalClose").addEventListener("click", closeQuickView);
+  }
+  function closeQuickView(){ modalOverlay.classList.remove("open"); modalBox.innerHTML = ""; }
+  modalOverlay.addEventListener("click", function(e){ if (e.target === modalOverlay) closeQuickView(); });
+
+  document.getElementById("menuToggle").addEventListener("click", function(){
+    document.getElementById("navLinks").classList.toggle("open");
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".nav__links a"), function(a){
+    a.addEventListener("click", function(){ document.getElementById("navLinks").classList.remove("open"); });
+  });
+
+  document.getElementById("newsletterForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    showToast("Subscribed — thanks for joining");
+    e.target.reset();
+  });
+  document.getElementById("contactForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    showToast("Message sent — we'll reply within a day");
+    e.target.reset();
+  });
+
+  renderProducts();
+  renderCart();
+
+  if (supabaseClient){
+    loadLiveProducts();
+    supabaseClient
+      .channel("public:products")
+      .on("postgres_changes", {event:"*", schema:"public", table:"products"}, function(){
+        loadLiveProducts();
+      })
+      .subscribe();
+  }
+})();
+</script>
+
+</body>
+</html>
