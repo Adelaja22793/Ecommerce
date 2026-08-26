@@ -682,7 +682,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   }
 
   function findProduct(id){
-    for (var i=0;i<products.length;i++){ if (products[i].id === id) return products[i]; }
+    for (var i=0;i<products.length;i++){ if (String(products[i].id) === String(id)) return products[i]; }
     return null;
   }
 
@@ -708,25 +708,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     var ids = Object.keys(cart);
     var total = 0;
     var count = 0;
-    ids.forEach(function(id) {
-    var numericId = Number(id);
-    
-    // Validate ID is actually a number
-    if (isNaN(numericId)) {
-        console.warn('Invalid cart id (not a number):', id);
-        return;
-    }
-    
-    var p = findProduct(numericId);
-    if (!p) {
-        console.warn('Product not found for id:', numericId);
-        return;
-    }
-    
-    var qty = cart[id] || 0;
-    count += qty;
-    total += p.price * qty;
-});
+    ids.forEach(function(id){
+      var p = findProduct(id);
+      if (!p){ delete cart[id]; return; }
+      count += cart[id]; total += p.price * cart[id];
+    });
     cartCount.textContent = count;
     subtotalEl.textContent = fmt(total);
 
@@ -734,8 +720,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       drawerItems.innerHTML = '<p class="drawer__empty">Your cart is empty. Browse the shop to add items.</p>';
       return;
     }
-    drawerItems.innerHTML = ids.map(function(id){
-      var p = findProduct(Number(id));
+    drawerItems.innerHTML = ids.filter(function(id){ return !!findProduct(id); }).map(function(id){
+      var p = findProduct(id);
       var qty = cart[id];
       return '<div class="cart-item">' +
         '<img src="'+p.img+'" alt="'+p.name+'">' +
@@ -765,10 +751,10 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
   document.addEventListener("click", function(e){
     var addId = e.target.getAttribute("data-add");
-    if (addId){ addToCart(Number(addId)); return; }
+    if (addId){ addToCart(addId); return; }
 
     var quickId = e.target.getAttribute("data-quick");
-    if (quickId){ openQuickView(Number(quickId)); return; }
+    if (quickId){ openQuickView(quickId); return; }
 
     var incId = e.target.getAttribute("data-inc");
     if (incId){ cart[incId] = (cart[incId]||0)+1; renderCart(); return; }
@@ -826,6 +812,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   var modalBox = document.getElementById("modalBox");
   function openQuickView(id){
     var p = findProduct(id);
+    if (!p){ showToast("That product is no longer available"); return; }
     modalBox.innerHTML =
       '<button class="modal__close" id="modalClose" aria-label="Close quick view">&times;</button>' +
       '<div class="modal__img"><img src="'+p.img+'" alt="'+p.name+'"></div>' +
