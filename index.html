@@ -708,7 +708,25 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     var ids = Object.keys(cart);
     var total = 0;
     var count = 0;
-    ids.forEach(function(id){ var p = findProduct(Number(id)); count += cart[id]; total += p.price * cart[id]; });
+    ids.forEach(function(id) {
+    var numericId = Number(id);
+    
+    // Validate ID is actually a number
+    if (isNaN(numericId)) {
+        console.warn('Invalid cart id (not a number):', id);
+        return;
+    }
+    
+    var p = findProduct(numericId);
+    if (!p) {
+        console.warn('Product not found for id:', numericId);
+        return;
+    }
+    
+    var qty = cart[id] || 0;
+    count += qty;
+    total += p.price * qty;
+});
     cartCount.textContent = count;
     subtotalEl.textContent = fmt(total);
 
